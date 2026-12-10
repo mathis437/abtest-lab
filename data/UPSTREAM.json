@@ -1,0 +1,9 @@
+{
+  "filename": "marketing_AB.csv.gz",
+  "url": "https://github.com/jszymon/uplift_sklearn_data/releases/download/marketing_AB/marketing_AB.csv.gz",
+  "sha256": "a318767a73785b7e54fbf36cbf3004115f61e943844b7ac8d3753a893e093d9d",
+  "rows": 588101,
+  "columns": ["user_id", "test_group", "converted", "total_ads", "most_ads_day", "most_ads_hour"],
+  "origin": "Kaggle dataset 'Marketing A/B Testing' by faviovaz; mirrored as a release asset of github.com/jszymon/uplift_sklearn_data",
+  "licence": "not stated on the pages consulted; therefore not redistributed here"
+}
