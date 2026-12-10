@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A/B Test Lab</title>
+<meta name="claude:search" content="Interactive explainer for A/B testing statistics. Watch one A/A test wander across the significance line as you peek at it, run a thousand of them to count false positives under three stopping rules, size a test with a power calculator, and read a real marketing experiment analysed with a locked plan. Also known as a peeking, sample-size and pre-registration demo.">
+<style>
+/* Plan: utilitarian explainer. Three tabs, one working card each. Chart colours are semantic: red = naive peeking, orange = Bonferroni, blue = calibrated boundary. */
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent-ink:#fff;--red:#dc2626;--orange:#d97706;--blue:#2563eb;--green:#059669;--grey:#9ca3af;--good:#047857;--goodbg:#d1fae5;--warnbg:#fef3c7;--warn:#92400e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#171d25;--ink:#e6e9ee;--muted:#9aa4b2;--line:#2a323d;--accent:#6ea0ff;--accent-ink:#0b1020;--red:#f87171;--orange:#fbbf24;--blue:#6ea0ff;--green:#34d399;--grey:#6b7280;--good:#6ee7b7;--goodbg:#064e3b;--warnbg:#451a03;--warn:#fcd34d;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;font-size:15px}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:28px;margin:0;letter-spacing:-.01em;text-wrap:balance}h2{font-size:17px;margin:0}p{margin:0}
+.lead{color:var(--muted);max-width:70ch}.muted{color:var(--muted)}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px;min-width:150px}
+select,input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input[type=range]{width:100%}
+button.act{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.act.ghost{background:transparent;color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.tile .n{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.tile .l{font-size:12px;color:var(--muted)}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:11px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{color:var(--muted);font-weight:600;font-size:12px}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600}.ok{background:var(--goodbg);color:var(--good)}.warn{background:var(--warnbg);color:var(--warn)}
+.tw{overflow-x:auto}.note{border-left:3px solid var(--accent);padding-left:12px}ul{margin:4px 0 0;padding-left:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div><h1>A/B Test Lab</h1>
+  <p class="lead">Three things that go wrong in real A/B tests, shown with simulations where the true answer is known, then a real marketing experiment analysed with a plan locked before the final look.</p></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-t="peek">Peeking</button>
+    <button class="tab" role="tab" aria-selected="false" data-t="power">Sample size</button>
+    <button class="tab" role="tab" aria-selected="false" data-t="real">Real experiment</button>
+  </div>
+
+  <section id="peek" class="card">
+    <h2>If you keep checking, noise will eventually look like a win</h2>
+    <p class="muted">Every test here is an A/A: both groups get the same experience, so any "winner" is a false positive. Pick how many times you look, then run one test and watch the running z-score. A naive rule stops the first time it crosses the red line.</p>
+    <div class="row">
+      <label>Looks at the data<select id="looks"><option>1</option><option>2</option><option>3</option><option selected>5</option><option>10</option><option>20</option><option>50</option></select></label>
+      <label>Users per group<input id="npg" type="number" value="20000" min="2000" max="200000" step="2000"></label>
+      <label>Baseline conversion, %<input id="base" type="number" value="5" min="0.5" max="40" step="0.5"></label>
+      <button class="act" id="one">Run one A/A test</button>
+      <button class="act ghost" id="many">Run 1,000 tests</button>
+    </div>
+    <svg id="path" viewBox="0 0 700 260" role="img" aria-label="Running z-score of one A/A test against stopping boundaries"></svg>
+    <div id="verdict" class="muted"></div>
+    <div class="tiles" id="tally"></div>
+    <p class="muted" style="font-size:13px">The browser draws increments with a normal approximation for speed. The numbers in the repo (<code>reports/simulations.json</code>) use exact binomial draws, 20,000 tests per setting: at 10 looks the naive rule gives 19.1% false positives, Bonferroni 2.6%, the calibrated O'Brien-Fleming-shaped boundary 5.0%.</p>
+  </section>
+
+  <section id="power" class="card" hidden>
+    <h2>How many users does a test need?</h2>
+    <p class="muted">Two-sided z-test on a conversion rate, equal groups. The smaller the lift you want to detect, the more users you need, and the relationship is quadratic: half the lift costs four times the users.</p>
+    <div class="row">
+      <label>Baseline conversion, %<input id="pb" type="number" value="5" min="0.5" max="50" step="0.5"></label>
+      <label>Lift to detect (relative), %<input id="pl" type="number" value="10" min="1" max="200" step="1"></label>
+      <label>Significance level<select id="pa"><option>0.05</option><option>0.01</option><option>0.1</option></select></label>
+      <label>Power<select id="pw"><option>0.8</option><option>0.9</option><option>0.95</option></select></label>
+    </div>
+    <div class="tiles" id="ptiles"></div>
+    <svg id="pcurve" viewBox="0 0 700 240" role="img" aria-label="Power as a function of users per group"></svg>
+  </section>
+
+  <section id="real" class="card" hidden>
+    <h2>A real experiment: an ad against a public-service announcement</h2>
+    <p class="muted">588,101 users from a public marketing dataset, split by user id into an exploration half (used to write the analysis plan) and a confirmatory half (analysed once after the plan was locked).</p>
+    <div id="forest"></div>
+    <div id="rtable"></div>
+    <div id="rdecision"></div>
+    <div class="note"><b>What this does not show</b>
+      <ul>
+        <li>The PSA is a placebo ad, so the result is ad versus PSA, not ad versus no ad.</li>
+        <li>The groups are 96% ad and 4% PSA. That split is unexplained, so the sample-ratio check can only test consistency between halves.</li>
+        <li>The arms differ strongly on day and hour of peak exposure. Both are recorded after assignment, so this cannot tell a broken split from an effect of the ad. The effect survives adjusting for them, which is reassurance, not proof.</li>
+        <li>The two halves disagree on size (+0.57 and +0.97 points), and the small PSA group makes every estimate noisy.</li>
+      </ul></div>
+  </section>
+</div>
+<script>
+const $=id=>document.getElementById(id), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const Z975=1.959964;
+let DEMO=null;
+function zinv(p){ // inverse normal CDF (Acklam), enough precision for a demo
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771908,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+  const pl=0.02425,ph=1-pl;let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  if(p>ph){q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  q=p-0.5;r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+function ncdf(x){const t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function oneTest(k,n,p){const step=Math.floor(n/k);let xc=0,xt=0,zs=[];
+  for(let i=1;i<=k;i++){xc+=Math.max(0,Math.round(step*p+Math.sqrt(step*p*(1-p))*randn()));xt+=Math.max(0,Math.round(step*p+Math.sqrt(step*p*(1-p))*randn()));
+    const m=step*i,pc=xc/m,pt=xt/m,pool=(xc+xt)/(2*m),se=Math.sqrt(Math.max(pool*(1-pool)*2/m,1e-12));zs.push(Math.abs((pt-pc)/se))}
+  return zs}
+function bounds(k){const c=DEMO.obf_constants[String(k)]||Z975;
+  return {naive:Array(k).fill(Z975),bonf:Array(k).fill(zinv(1-0.05/k/2)),obf:Array.from({length:k},(_,i)=>c/Math.sqrt((i+1)/k))}}
+function crossed(zs,bd){return zs.some((z,i)=>z>bd[i])}
+function drawPath(zs,k){
+  const W=700,H=260,L=44,R=12,T=12,B=30,ymax=Math.max(4.5,...zs,...bounds(k).obf.slice(Math.min(k-1,1)).map(v=>Math.min(v,7)))*1.02;
+  const X=i=>L+(k===1?(W-L-R)/2:(W-L-R)*i/(k-1)),Y=v=>H-B-(H-B-T)*Math.min(v,ymax)/ymax,bd=bounds(k);
+  let s=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="${css('--line')}"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="${css('--line')}"/>`;
+  for(let v=0;v<=Math.floor(ymax);v++)s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  s+=`<text x="${W/2}" y="${H-6}" text-anchor="middle">look number (1 to ${k})</text><text x="12" y="${H/2}" transform="rotate(-90 12 ${H/2})" text-anchor="middle">|z|</text>`;
+  const line=(arr,col,dash)=>arr.length>1?`<polyline fill="none" stroke="${col}" stroke-width="1.6" ${dash?'stroke-dasharray="5 4"':''} points="${arr.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`:`<line x1="${L}" x2="${W-R}" y1="${Y(arr[0])}" y2="${Y(arr[0])}" stroke="${col}" stroke-width="1.6" ${dash?'stroke-dasharray="5 4"':''}/>`;
+  s+=line(bd.naive,css('--red'),1)+line(bd.bonf,css('--orange'),1)+line(bd.obf,css('--blue'),1);
+  s+=k===1?`<circle cx="${(W+L-R)/2}" cy="${Y(zs[0])}" r="4" fill="${css('--ink')}"/>`:`<polyline fill="none" stroke="${css('--ink')}" stroke-width="2.2" points="${zs.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`+zs.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${v>bd.naive[i]?css('--red'):css('--ink')}"/>`).join('');
+  s+=`<text x="${L+6}" y="${Y(Z975)+13}" style="fill:${css('--red')}">naive, 1.96</text><text x="${L+6}" y="${Y(bd.bonf[0])-5}" style="fill:${css('--orange')}">Bonferroni</text><text x="${W-R}" y="${T+10}" text-anchor="end" style="fill:${css('--blue')}">O'Brien-Fleming shape (dashed blue, falling)</text>`;
+  $('path').innerHTML=s}
+let tally={n:0,naive:0,bonf:0,obf:0};
+function params(){return {k:+$('looks').value,n:Math.max(2000,+$('npg').value||20000),p:Math.min(0.9,Math.max(0.005,(+$('base').value||5)/100))}}
+function runOne(){const {k,n,p}=params(),zs=oneTest(k,n,p),bd=bounds(k);drawPath(zs,k);
+  const nv=crossed(zs,bd.naive);
+  $('verdict').innerHTML=nv?`<b style="color:${css('--red')}">The naive rule would have declared a winner</b> at look ${zs.findIndex((z,i)=>z>bd.naive[i])+1}. There is no real difference: both groups are identical.`:`The naive rule never crossed 1.96 in this run, so it would correctly have found nothing. Run a few more.`;
+  addTally(zs,bd)}
+function addTally(zs,bd){tally.n++;tally.naive+=crossed(zs,bd.naive);tally.bonf+=crossed(zs,bd.bonf);tally.obf+=crossed(zs,bd.obf);renderTally()}
+function renderTally(){const f=x=>tally.n?(100*x/tally.n).toFixed(1)+'%':'-';
+  $('tally').innerHTML=[['A/A tests run',tally.n,''],['naive: false positives',f(tally.naive),'--red'],['Bonferroni',f(tally.bonf),'--orange'],['calibrated boundary',f(tally.obf),'--blue']].map(([l,n,c])=>`<div class="tile"><div class="n" ${c?`style="color:${css(c)}"`:''}>${n}</div><div class="l">${l}</div></div>`).join('')}
+function runMany(){const {k,n,p}=params(),bd=bounds(k);for(let i=0;i<1000;i++)addTally(oneTest(k,n,p),bd);const zs=oneTest(k,n,p);drawPath(zs,k);$('verdict').textContent='Tally updated with 1,000 more A/A tests. The target for an honest rule is 5%.'}
+function resetTally(){tally={n:0,naive:0,bonf:0,obf:0};renderTally()}
+['looks','npg','base'].forEach(i=>$(i).addEventListener('change',()=>{resetTally();runOne();tally={n:0,naive:0,bonf:0,obf:0};addTally(oneTest(params().k,params().n,params().p),bounds(params().k))}));
+$('one').onclick=runOne;$('many').onclick=runMany;
+
+// power
+function powerN(p0,rel,a,pw){const p1=p0*(1+rel),za=zinv(1-a/2),zb=zinv(pw);return Math.ceil((za+zb)**2*(p0*(1-p0)+p1*(1-p1))/((p1-p0)**2))}
+function powerAt(p0,rel,a,n){const p1=p0*(1+rel),se=Math.sqrt((p0*(1-p0)+p1*(1-p1))/n),za=zinv(1-a/2),d=Math.abs(p1-p0)/se;return ncdf(d-za)+ncdf(-d-za)}
+function drawPower(){const p0=(+$('pb').value||5)/100,rel=(+$('pl').value||10)/100,a=+$('pa').value,pw=+$('pw').value,n=powerN(p0,rel,a,pw);
+  $('ptiles').innerHTML=[['users per group',n.toLocaleString()],['users in total',(2*n).toLocaleString()],['absolute lift detected',(100*p0*rel).toFixed(2)+' points'],['half the lift needs',powerN(p0,rel/2,a,pw).toLocaleString()+' per group']].map(([l,v])=>`<div class="tile"><div class="n">${v}</div><div class="l">${l}</div></div>`).join('');
+  const W=700,H=240,L=44,R=12,T=12,B=30,nmax=n*2,X=v=>L+(W-L-R)*v/nmax,Y=v=>H-B-(H-B-T)*v;let pts=[];for(let i=0;i<=60;i++){const m=Math.max(50,nmax*i/60);pts.push(X(m)+','+Y(powerAt(p0,rel,a,m)))}
+  let s=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="${css('--line')}"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="${css('--line')}"/>`;
+  [0,.25,.5,.75,1].forEach(v=>s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`);
+  s+=`<line x1="${L}" x2="${W-R}" y1="${Y(pw)}" y2="${Y(pw)}" stroke="${css('--grey')}" stroke-dasharray="4 4"/><line x1="${X(n)}" x2="${X(n)}" y1="${Y(0)}" y2="${Y(pw)}" stroke="${css('--grey')}" stroke-dasharray="4 4"/><polyline fill="none" stroke="${css('--blue')}" stroke-width="2.2" points="${pts.join(' ')}"/><circle cx="${X(n)}" cy="${Y(pw)}" r="4.5" fill="${css('--blue')}"/>`;
+  s+=`<text x="${W/2}" y="${H-6}" text-anchor="middle">users per group (0 to ${nmax.toLocaleString()})</text><text x="${X(n)+6}" y="${Y(pw)+16}">${n.toLocaleString()}</text>`;$('pcurve').innerHTML=s}
+['pb','pl','pa','pw'].forEach(i=>$(i).addEventListener('input',drawPower));
+
+// real data
+function pp(x){return (100*x).toFixed(2)}
+function drawReal(){const r=DEMO.real,rows=[['Exploration half (wrote the plan)',r.exploration,'--orange'],['Confirmatory half (analysed once)',r.confirmatory,'--blue'],['Both halves pooled (after the fact)',r.pooled,'--grey']];
+  const W=420,H=190,L=14,R=60,X=v=>L+(W-L-R)*v/1.5;let s=`<line x1="${X(0)}" x2="${X(0)}" y1="6" y2="${H-38}" stroke="${css('--grey')}" stroke-dasharray="4 4"/>`;
+  rows.forEach(([lab,v,c],i)=>{const y=40+i*46;s+=`<text x="${L}" y="${y-16}" style="fill:${css('--ink')}">${lab}</text><line x1="${X(100*v.diff_ci95[0])}" x2="${X(100*v.diff_ci95[1])}" y1="${y}" y2="${y}" stroke="${css(c)}" stroke-width="5" opacity=".6"/><circle cx="${X(100*v.diff_abs)}" cy="${y}" r="6" fill="${css(c)}"/><text x="${X(100*v.diff_ci95[1])+8}" y="${y+4}">+${pp(v.diff_abs)}</text>`});
+  [0,.5,1,1.5].forEach(t=>s+=`<text x="${X(t)}" y="${H-22}" text-anchor="middle">${t}</text>`);s+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">ad minus PSA, points of conversion (95% interval)</text>`;
+  $('forest').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="max-width:560px" role="img" aria-label="Effect estimates with 95% intervals">${s}</svg>`;
+  const c=r.confirmatory,e=r.exploration;
+  $('rtable').innerHTML=`<div class="tw"><table><tr><th></th><th>Users (PSA / ad)</th><th>Conversion PSA</th><th>Conversion ad</th><th>Difference</th><th>p-value</th></tr>`+[['Exploration',e],['Confirmatory',c],['Pooled',r.pooled]].map(([n,v])=>`<tr><td>${n}</td><td>${v.n_control.toLocaleString()} / ${v.n_treatment.toLocaleString()}</td><td>${pp(v.conv_control)}%</td><td>${pp(v.conv_treatment)}%</td><td>+${pp(v.diff_abs)} pts [${pp(v.diff_ci95[0])}, ${pp(v.diff_ci95[1])}]</td><td>${v.p_value<1e-4?v.p_value.toExponential(1):v.p_value.toFixed(4)}</td></tr>`).join('')+`</table></div>`;
+  const d=r.decision,sn=r.sensitivity;
+  $('rdecision').innerHTML=`<p><b>Locked decision rule:</b> <span class="pill ${d.effect_claimed?'ok':'warn'}">${d.effect_claimed?'effect claimed':'no claim'}</span> &nbsp; sample-ratio and exposure-volume gates <span class="pill ${d.quality_gate_passed?'ok':'warn'}">${d.quality_gate_passed?'passed':'failed'}</span> &nbsp; same sign in both halves <span class="pill ${d.same_sign_as_exploration?'ok':'warn'}">${d.same_sign_as_exploration?'yes':'no'}</span> &nbsp; adjusted for day and hour: odds ratio ${sn.odds_ratio.toFixed(2)} [${sn.odds_ratio_ci95[0].toFixed(2)}, ${sn.odds_ratio_ci95[1].toFixed(2)}] <span class="pill ${d.sensitivity_agrees?'ok':'warn'}">${d.sensitivity_agrees?'agrees':'disagrees'}</span></p>`}
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));['peek','power','real'].forEach(t=>$(t).hidden=t!==b.dataset.t);if(b.dataset.t==='power')drawPower();if(b.dataset.t==='real')drawReal()}));
+fetch('demo_data.json').then(r=>r.json()).then(d=>{DEMO=d;renderTally();runOne();drawPower()}).catch(e=>{$('verdict').textContent='Could not load demo_data.json: '+e});
+</script>
+</body>
+</html>
