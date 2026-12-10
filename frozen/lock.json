@@ -1,0 +1,11 @@
+{
+  "alpha": 0.05,
+  "control": "psa",
+  "created": "2026-12-10T14:56:10+00:00",
+  "data_sha256": "a318767a73785b7e54fbf36cbf3004115f61e943844b7ac8d3753a893e093d9d",
+  "plan_sha": "e079108dd2f36aba",
+  "protocol_sha": "9e8a1df97d3692ec",
+  "split_seed": 20261210,
+  "stats_sha": "f7302c5bdef902d6",
+  "treatment": "ad"
+}

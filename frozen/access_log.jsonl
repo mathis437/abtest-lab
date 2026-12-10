@@ -1,0 +1,8 @@
+{"at": "2026-12-10T14:54:35+00:00", "event": "explore"}
+{"at": "2026-12-10T14:55:15+00:00", "event": "explore"}
+{"at": "2026-12-10T14:56:09+00:00", "event": "explore"}
+{"at": "2026-12-10T14:56:10+00:00", "event": "freeze", "plan_sha": "e079108dd2f36aba"}
+{"at": "2026-12-10T14:56:13+00:00", "event": "confirmatory", "repeat": false, "effect_claimed": true}
+{"at": "2026-12-10T14:58:49+00:00", "event": "reproduce", "identical": true}
+{"at": "2026-12-10T14:59:19+00:00", "event": "explore"}
+{"at": "2026-12-10T14:59:42+00:00", "event": "reproduce", "identical": true}
