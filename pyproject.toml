@@ -1,0 +1,10 @@
+[project]
+name = "abtest-lab"
+version = "0.1.0"
+description = "A/B testing statistics under a locked plan: simulations plus one real experiment"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["pandas", "numpy", "scipy", "statsmodels", "matplotlib", "tabulate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

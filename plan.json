@@ -1,0 +1,23 @@
+{
+ "arms": {
+  "control": "psa",
+  "treatment": "ad"
+ },
+ "decision_rule": "Claim an effect only if ALL hold: p < 0.05 for the primary test; the absolute-difference interval excludes 0; the sign matches the exploration half; both gates pass; and the sensitivity analysis (logistic regression adjusting for day and hour of exposure) has the same sign with p < 0.05.",
+ "effect_reporting": "absolute difference with Newcombe 95% interval, relative lift with Katz log interval",
+ "expected_treatment_share_from_exploration": 0.9598400822745368,
+ "not_done_on_purpose": [
+  "No CUPED or covariate adjustment: the dataset has no measurement taken before assignment, and total_ads, most_ads_day and most_ads_hour are recorded after exposure",
+  "No subgroup claims: day-of-week breakdowns are exploratory and not part of the decision"
+ ],
+ "primary_metric": "converted (0 or 1)",
+ "primary_test": "two-sided pooled two-proportion z-test, alpha = 0.05",
+ "quality_checks_before_reading_the_effect": [
+  "gate 1, sample ratio: chi-square against the treatment share observed in the exploration half, must have p > 0.001",
+  "gate 2, exposure volume: Welch test of total_ads between arms, must have p > 0.05",
+  "diagnostic, not a gate: day and hour of peak exposure differ between arms (exploration half, p below 1e-14). Both are recorded after assignment, so the difference cannot separate a broken split from an effect of the ad on when users see it. It is handled by the sensitivity analysis below, not ignored."
+ ],
+ "question": "Does showing the ad, instead of a public-service announcement (PSA), change the share of users who convert?",
+ "revision_note": "A first draft of this plan made day and hour balance a gate. The exploration half failed it, and since both variables are post-assignment the gate could not tell a broken split from an effect of the ad. The plan was changed before locking: they became a diagnostic plus a required sensitivity analysis. This change was made after seeing exploration results.",
+ "unit": "user"
+}
