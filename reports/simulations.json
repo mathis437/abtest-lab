@@ -1,0 +1,197 @@
+{
+ "settings": {
+  "baseline": 0.05,
+  "n_per_arm": 20000,
+  "alpha": 0.05,
+  "seed_base": 2026
+ },
+ "aa_single_look": {
+  "sims": 40000,
+  "false_positive_rate": 0.049525
+ },
+ "power": [
+  {
+   "lift_abs": 0.005,
+   "simulated": 0.6133,
+   "analytic": 0.6110402832752189
+  },
+  {
+   "lift_abs": 0.01,
+   "simulated": 0.99215,
+   "analytic": 0.9923970142514587
+  },
+  {
+   "lift_abs": 0.015,
+   "simulated": 1.0,
+   "analytic": 0.9999963850537998
+  }
+ ],
+ "peeking_aa": [
+  {
+   "looks": 1,
+   "naive": 0.05025,
+   "bonferroni": 0.05025,
+   "obf_calibrated": 0.04935,
+   "single_final_look": 0.05025
+  },
+  {
+   "looks": 2,
+   "naive": 0.0835,
+   "bonferroni": 0.04415,
+   "obf_calibrated": 0.05175,
+   "single_final_look": 0.05145
+  },
+  {
+   "looks": 3,
+   "naive": 0.10815,
+   "bonferroni": 0.03755,
+   "obf_calibrated": 0.04955,
+   "single_final_look": 0.0498
+  },
+  {
+   "looks": 5,
+   "naive": 0.1393,
+   "bonferroni": 0.03195,
+   "obf_calibrated": 0.05055,
+   "single_final_look": 0.0497
+  },
+  {
+   "looks": 10,
+   "naive": 0.19135,
+   "bonferroni": 0.0258,
+   "obf_calibrated": 0.04955,
+   "single_final_look": 0.0495
+  },
+  {
+   "looks": 20,
+   "naive": 0.2532,
+   "bonferroni": 0.0184,
+   "obf_calibrated": 0.0528,
+   "single_final_look": 0.05175
+  },
+  {
+   "looks": 50,
+   "naive": 0.32015,
+   "bonferroni": 0.01125,
+   "obf_calibrated": 0.05055,
+   "single_final_look": 0.0483
+  }
+ ],
+ "peeking_power_at_lift_0.005": [
+  {
+   "looks": 5,
+   "naive": 0.6845,
+   "bonferroni": 0.4354,
+   "obf_calibrated": 0.5916,
+   "single_final_look": 0.6052
+  },
+  {
+   "looks": 10,
+   "naive": 0.7246,
+   "bonferroni": 0.36985,
+   "obf_calibrated": 0.5893,
+   "single_final_look": 0.60725
+  }
+ ],
+ "srm_detection": [
+  {
+   "n_total": 20000,
+   "silently_dropped": 0.005,
+   "detected": 0.00175
+  },
+  {
+   "n_total": 20000,
+   "silently_dropped": 0.01,
+   "detected": 0.00505
+  },
+  {
+   "n_total": 20000,
+   "silently_dropped": 0.02,
+   "detected": 0.0296
+  },
+  {
+   "n_total": 20000,
+   "silently_dropped": 0.05,
+   "detected": 0.61505
+  },
+  {
+   "n_total": 200000,
+   "silently_dropped": 0.005,
+   "detected": 0.01405
+  },
+  {
+   "n_total": 200000,
+   "silently_dropped": 0.01,
+   "detected": 0.1491
+  },
+  {
+   "n_total": 200000,
+   "silently_dropped": 0.02,
+   "detected": 0.88475
+  },
+  {
+   "n_total": 200000,
+   "silently_dropped": 0.05,
+   "detected": 1.0
+  }
+ ],
+ "cuped": [
+  {
+   "rho": 0.0,
+   "power_raw": 0.497,
+   "power_cuped": 0.49766666666666665,
+   "variance_reduction_expected": 0.0
+  },
+  {
+   "rho": 0.3,
+   "power_raw": 0.49216666666666664,
+   "power_cuped": 0.527,
+   "variance_reduction_expected": 0.09
+  },
+  {
+   "rho": 0.5,
+   "power_raw": 0.48683333333333334,
+   "power_cuped": 0.6043333333333333,
+   "variance_reduction_expected": 0.25
+  },
+  {
+   "rho": 0.7,
+   "power_raw": 0.5028333333333334,
+   "power_cuped": 0.7831666666666667,
+   "variance_reduction_expected": 0.48999999999999994
+  },
+  {
+   "rho": 0.9,
+   "power_raw": 0.49183333333333334,
+   "power_cuped": 0.993,
+   "variance_reduction_expected": 0.81
+  }
+ ],
+ "subgroup_mining_aa": [
+  {
+   "groups": 1,
+   "any_significant_uncorrected": 0.052,
+   "any_significant_holm": 0.052
+  },
+  {
+   "groups": 5,
+   "any_significant_uncorrected": 0.2315,
+   "any_significant_holm": 0.0525
+  },
+  {
+   "groups": 10,
+   "any_significant_uncorrected": 0.3965,
+   "any_significant_holm": 0.0495
+  },
+  {
+   "groups": 20,
+   "any_significant_uncorrected": 0.641,
+   "any_significant_holm": 0.04325
+  },
+  {
+   "groups": 50,
+   "any_significant_uncorrected": 0.9085,
+   "any_significant_holm": 0.04375
+  }
+ ]
+}

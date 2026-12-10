@@ -1,0 +1,110 @@
+{
+ "half": "exploration",
+ "rows": 293651,
+ "treatment_share": 0.9598400822745368,
+ "primary": {
+  "n_control": 11793,
+  "n_treatment": 281858,
+  "conv_control": 0.019587891121851945,
+  "conv_treatment": 0.025243207572607482,
+  "diff_abs": 0.005655316450755538,
+  "diff_ci95": [
+   0.0029323795773821184,
+   0.008076366412925803
+  ],
+  "rel_lift": 0.288714921661299,
+  "rel_lift_ci95": [
+   0.1319186946622033,
+   0.46723095673237713
+  ],
+  "z": 3.852654443033179,
+  "p_value": 0.00011684423168971435
+ },
+ "checks": {
+  "gate": {
+   "srm_p": 0.9999999999999732,
+   "total_ads_balance_p": 0.82834884444507
+  },
+  "diagnostic_not_a_gate": {
+   "most_ads_day_p": 1.3868485612233277e-27,
+   "most_ads_hour_p": 5.293169997459713e-15
+  }
+ },
+ "sensitivity_adjusted": {
+  "log_odds_ratio": 0.25633999677885627,
+  "odds_ratio": 1.2921919943766376,
+  "odds_ratio_ci95": [
+   1.1318714252033952,
+   1.4752206948161264
+  ],
+  "p_value": 0.00014898518279289518
+ },
+ "placebo_permutation": {
+  "sims": 20000,
+  "false_positive_rate": 0.0485
+ },
+ "power": {
+  "baseline_conv": 0.019587891121851945,
+  "mde_abs_at_80pct_power": 0.003662485963730037,
+  "mde_rel_at_80pct_power": 0.18697704316133476,
+  "power_if_true_lift_equals_observed": 0.990801366125821
+ },
+ "subgroups_by_day_EXPLORATORY": [
+  {
+   "day": "Friday",
+   "n_control": 1951,
+   "n_treatment": 44338,
+   "diff_abs": 0.003193595611772102,
+   "p_raw": 0.3356081569028524,
+   "p_holm": 1.0
+  },
+  {
+   "day": "Monday",
+   "n_control": 1722,
+   "n_treatment": 41648,
+   "diff_abs": 0.005672924745547325,
+   "p_raw": 0.1948724501277288,
+   "p_holm": 0.7794898005109152
+  },
+  {
+   "day": "Saturday",
+   "n_control": 1395,
+   "n_treatment": 39196,
+   "diff_abs": 0.007402481637179714,
+   "p_raw": 0.05676080955739883,
+   "p_holm": 0.28380404778699414
+  },
+  {
+   "day": "Sunday",
+   "n_control": 1562,
+   "n_treatment": 41268,
+   "diff_abs": 0.003458390779262799,
+   "p_raw": 0.3910565678639414,
+   "p_holm": 1.0
+  },
+  {
+   "day": "Thursday",
+   "n_control": 1958,
+   "n_treatment": 39389,
+   "diff_abs": 0.0004875676157597396,
+   "p_raw": 0.8843181328236762,
+   "p_holm": 1.0
+  },
+  {
+   "day": "Tuesday",
+   "n_control": 1425,
+   "n_treatment": 37424,
+   "diff_abs": 0.01332570149186562,
+   "p_raw": 0.00362147936514077,
+   "p_holm": 0.02535035555598539
+  },
+  {
+   "day": "Wednesday",
+   "n_control": 1780,
+   "n_treatment": 38595,
+   "diff_abs": 0.007639328608380607,
+   "p_raw": 0.04240199517492574,
+   "p_holm": 0.25441197104955443
+  }
+ ]
+}
